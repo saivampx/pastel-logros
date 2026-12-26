@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logros del año</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+    -webkit-font-smoothing: none;
+  }
+
+  /* Fondos fijos detrás de todo */
+  #fondo, #confeti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  #fondo { image-rendering: pixelated; }
+
+  h1 { font-size: 16px; line-height: 1.6; margin: 8px 0 6px; text-align: center; }
+  .sub { font-size: 10px; line-height: 1.8; opacity: .9; margin: 0 0 18px; text-align: center; }
+
+  .fila { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 12px; }
+  input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: none;
+    font-family: inherit;
+    font-size: 10px;
+    outline: none;
+    min-width: 0;
+  }
+  button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: #ff8fb1;
+    color: #2a1b3d;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button.secundario { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }
+  button.mini { padding: 4px 8px; font-size: 8px; background: rgba(255,255,255,.2); color: #fff; }
+
+  .lista { list-style: none; padding: 0; margin: 12px 0; width: 100%; max-width: 420px; }
+  .lista li {
+    background: rgba(255,255,255,.08);
+    border-left: 4px solid #ff8fb1;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    line-height: 1.8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .lista li .texto { flex: 1; }
+  .lista li.aparece { animation: aparece .45s ease-out both; }
+
+  .resultado {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.1);
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .resultado input { width: 100%; margin: 8px 0; }
+  .resultado a { color: #ffd166; word-break: break-all; }
+  .aviso { font-size: 8px; opacity: .9; margin: 8px 0 0; line-height: 1.8; }
+  .nota { font-size: 8px; opacity: .75; margin-top: 14px; text-align: center; line-height: 1.9; max-width: 420px; }
+
+  /* Vista del pastel */
+  #vista { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .pastel-wrap { animation: caer .9s cubic-bezier(.3, 1.5, .6, 1) both; }
+  .pastel-wrap canvas {
+    display: block;
+    width: 340px;
+    height: 400px;
+    max-width: 100%;
+    image-rendering: pixelated;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: flotar 3.2s ease-in-out 1s infinite;
+  }
+  .pie { font-size: 8px; opacity: .75; margin-top: 10px; text-align: center; line-height: 1.9; }
+  .cursor::after { content: "_"; animation: parpadeo 1s steps(1) infinite; }
+
+  @keyframes caer {
+    from { transform: translateY(-460px); }
+    to   { transform: translateY(0); }
+  }
+  @keyframes flotar {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  @keyframes aparece {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes parpadeo {
+    50% { opacity: 0; }
+  }
+  /* ---------- CENTRADO Y ESTILO PIXEL ---------- */
+  body { text-align: center; }
+  h1, .sub, .nota, .pie, .aviso, .resultado, .resultado p { text-align: center; }
+  .resultado a { word-break: break-all; }
+  .lista { text-align: center; }
+  .lista li { justify-content: center; border-radius: 0; box-shadow: 0 4px 0 rgba(43,29,58,.5); }
+  .lista li .texto { flex: none; }
+  input { border: 3px solid #2b1d3a; border-radius: 0; }
+  button {
+    border: 3px solid #2b1d3a;
+    border-radius: 0;
+    box-shadow: 0 4px 0 #2b1d3a;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #2b1d3a; }
+  button.secundario { border: 3px solid #fff; box-shadow: 0 4px 0 #fff; }
+  button.mini { border: 2px solid #2b1d3a; box-shadow: 0 2px 0 #2b1d3a; }
+  .resultado { border: 3px solid #2b1d3a; border-radius: 0; box-shadow: 0 6px 0 #2b1d3a; }
+</style>
+</head>
+<body>
+
+  <canvas id="fondo"></canvas>
+  <canvas id="confeti"></canvas>
+
+  <!-- MODO EDITOR -->
+  <section id="editor" hidden>
+    <h1>Crea tu pastel de logros</h1>
+    <p class="sub">Escribe los logros, genera un enlace y compártelo</p>
+
+    <div class="fila">
+      <input type="text" id="nombre" placeholder="Nombre (opcional)" maxlength="60">
+    </div>
+    <div class="fila">
+      <input type="text" id="nuevoLogro" placeholder="Escribe un logro..." maxlength="140">
+      <button id="btnAgregar">Agregar</button>
+    </div>
+
+    <ul class="lista" id="listaEditor"></ul>
+
+    <div class="fila">
+      <button id="btnGenerar">Generar enlace</button>
+    </div>
+
+    <div class="resultado" id="resultado" hidden>
+      <p>Comparte este enlace:</p>
+      <input type="text" id="enlace" readonly>
+      <div class="fila" style="margin:0">
+        <button class="secundario" id="btnCopiar">Copiar enlace</button>
+      </div>
+      <p class="aviso" id="aviso"></p>
+      <p class="aviso">Vista previa: <a id="linkVista" target="_blank" rel="noopener"></a></p>
+    </div>
+
+    <p class="nota">
+      El enlace guarda los logros dentro de la dirección. Para que otras personas lo abran
+      en internet, sube este archivo a un hosting gratuito (por ejemplo, Netlify Drop o GitHub Pages).
+    </p>
+  </section>
+
+  <!-- MODO VISTA (solo lectura) -->
+  <section id="vista" hidden>
+    <h1 id="titulo"></h1>
+    <p class="sub" id="subtitulo"></p>
+
+    <div class="pastel-wrap" id="pastelWrap">
+      <canvas id="pastel" width="340" height="400" role="button" tabindex="0"
+              aria-label="Toca el pastel para ver la animación otra vez"></canvas>
+    </div>
+
+    <ul class="lista" id="lista"></ul>
+
+    <p class="pie">Toca el pastel para repetir la animación</p>
+  </section>
+
+<script>
+  const MAX_LOGROS = 40;
+  const MAX_VELITAS = 15;
+
+  // ---------- CODIFICAR / DECODIFICAR EL ENLACE ----------
+  function codificar(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodificar(texto) {
+    let s = texto.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  // ---------- FONDO PIXELADO (morado → lila con dithering) ----------
+  const BAYER = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5]
+  ];
+  const MORADO = [59, 31, 92];
+  const LILA   = [201, 166, 228];
+  const TAM_PIXEL_FONDO = 8;
+
+  function dibujarFondo() {
+    const fondo = document.getElementById("fondo");
+    const ancho = Math.ceil(window.innerWidth / TAM_PIXEL_FONDO);
+    const alto  = Math.ceil(window.innerHeight / TAM_PIXEL_FONDO);
+    fondo.width = ancho;
+    fondo.height = alto;
+    const fctx = fondo.getContext("2d");
+    const img = fctx.createImageData(ancho, alto);
+    for (let y = 0; y < alto; y++) {
+      for (let x = 0; x < ancho; x++) {
+        const t = Math.min(1, Math.max(0, (y / alto) * 0.8 + (x / ancho) * 0.2));
+        const nivel = t * 15;
+        let paso = Math.floor(nivel);
+        const resto = nivel - paso;
+        if (resto * 16 > BAYER[y % 4][x % 4]) paso++;
+        const k = paso / 15;
+        const i = (y * ancho + x) * 4;
+        img.data[i]     = MORADO[0] + (LILA[0] - MORADO[0]) * k;
+        img.data[i + 1] = MORADO[1] + (LILA[1] - MORADO[1]) * k;
+        img.data[i + 2] = MORADO[2] + (LILA[2] - MORADO[2]) * k;
+        img.data[i + 3] = 255;
+      }
+    }
+    fctx.putImageData(img, 0, 0);
+  }
+
+  // ---------- CONFETI PIXELADO ----------
+  const cf = document.getElementById("confeti");
+  const cctx = cf.getContext("2d");
+  let particulas = [];
+  let animandoConfeti = false;
+  const COLORES_CONFETI = ["#ffd166", "#ff8fb1", "#c9a6e4", "#ffffff", "#e0457b", "#ffe066"];
+
+  function ajustarConfeti() {
+    cf.width = window.innerWidth;
+    cf.height = window.innerHeight;
+  }
+
+  function lanzarConfeti(n) {
+    for (let i = 0; i < n; i++) {
+      particulas.push({
+        x: Math.random() * cf.width,
+        y: -10 - Math.random() * cf.height * 0.4,
+        v: 2 + Math.random() * 3,
+        vx: (Math.random() - 0.5) * 1.5,
+        s: 4 + Math.floor(Math.random() * 3) * 2,
+        c: COLORES_CONFETI[Math.floor(Math.random() * COLORES_CONFETI.length)]
+      });
+    }
+    if (!animandoConfeti) {
+      animandoConfeti = true;
+      requestAnimationFrame(animarConfeti);
+    }
+  }
+
+  function animarConfeti() {
+    cctx.clearRect(0, 0, cf.width, cf.height);
+    particulas.forEach(p => {
+      p.y += p.v;
+      p.x += p.vx;
+      cctx.fillStyle = p.c;
+      cctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+    });
+    particulas = particulas.filter(p => p.y < cf.height + 20);
+    if (particulas.length) {
+      requestAnimationFrame(animarConfeti);
+    } else {
+      animandoConfeti = false;
+      cctx.clearRect(0, 0, cf.width, cf.height);
+    }
+  }
+
+  // ---------- PASTEL PIXEL ART ----------
+  const W = 34, H = 40, S = 10;
+
+  const COLORS = {
+    d: "#2b1d3a", w: "#ffffff", S: "#f4a261", F: "#e63946", Y: "#ffd166",
+    b: "#9e9ac8", B: "#6d5b8c", c: "#e0457b", k: "#fbe9ee", f: "#ff7b00", y: "#ffe066"
+  };
+
+  const LLAMAS = [
+    [".f", "fy"],
+    ["f.", "yf"]
+  ];
+
+  const base = Array.from({ length: H }, () => Array(W).fill(null));
+
+  function rellenar(x0, y0, x1, y1, c) {
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++)
+        base[y][x] = c;
+  }
+
+  function chispitas(x0, x1, y0, y1) {
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++)
+        if (base[y][x] === "S" && (x * 7 + y * 3) % 13 === 0) base[y][x] = "Y";
+  }
+
+  rellenar(4, 37, 29, 37, "b");
+  rellenar(1, 38, 32, 38, "b");
+  rellenar(4, 39, 29, 39, "B");
+
+  rellenar(2, 27, 31, 36, "S");
+  rellenar(2, 30, 31, 31, "F");
+  chispitas(2, 31, 27, 36);
+
+  rellenar(1, 24, 32, 26, "w");
+  for (let x = 1; x <= 32; x++)
+    if (x % 3 === 0) rellenar(x, 27, x, 28, "w");
+
+  const grid = base.map(fila => fila.slice());
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (base[y][x] !== null) continue;
+      const toca = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const nx = x + dx, ny = y + dy;
+        return nx >= 0 && nx < W && ny >= 0 && ny < H && base[ny][nx] !== null;
+      });
+      if (toca) grid[y][x] = "d";
+    }
+  }
+
+  // Velitas ordenadas desde el centro hacia afuera
+  const SLOTS = Array.from({ length: MAX_VELITAS }, (_, i) => 2 + i * 2)
+    .sort((a, b) => Math.abs(a + 0.5 - W / 2) - Math.abs(b + 0.5 - W / 2));
+
+  function poner(g, x, y, c) {
+    if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c;
+  }
+
+  function dibujarVela(g, i, frame) {
+    const x = SLOTS[i];
+    const baseY = 23;
+    for (let r = 0; r < 4; r++) {
+      const y = baseY - 3 + r;
+      poner(g, x,     y, r % 2 === 0 ? "c" : "k");
+      poner(g, x + 1, y, "d");
+    }
+    LLAMAS[frame].forEach((fila, j) => {
+      for (let k = 0; k < fila.length; k++) {
+        const ch = fila[k];
+        if (ch !== ".") poner(g, x + k, baseY - 5 + j, ch);
+      }
+    });
+  }
+
+  const canvasPastel = document.getElementById("pastel");
+  const ctxPastel = canvasPastel.getContext("2d");
+  let mostradas = 0;
+  let frame = 0;
+
+  function render() {
+    const g = grid.map(fila => fila.slice());
+    for (let i = 0; i < mostradas; i++) dibujarVela(g, i, frame);
+    ctxPastel.clearRect(0, 0, canvasPastel.width, canvasPastel.height);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++)
+        if (g[y][x]) {
+          ctxPastel.fillStyle = COLORS[g[y][x]];
+          ctxPastel.fillRect(x * S, y * S, S, S);
+        }
+  }
+
+  setInterval(() => { frame = 1 - frame; render(); }, 350);
+
+  // ---------- UTILIDADES ----------
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function escribir(el, texto, velocidad) {
+    return new Promise(res => {
+      el.textContent = "";
+      let i = 0;
+      (function paso() {
+        if (i <= texto.length) {
+          el.textContent = texto.slice(0, i++);
+          setTimeout(paso, velocidad);
+        } else {
+          res();
+        }
+      })();
+    });
+  }
+
+  // ---------- MODO EDITOR ----------
+  const estado = { logros: [], nombre: "" };
+  const inputNombre = document.getElementById("nombre");
+  const inputLogro  = document.getElementById("nuevoLogro");
+  const listaEditor = document.getElementById("listaEditor");
+  const resultado   = document.getElementById("resultado");
+  const enlaceInput = document.getElementById("enlace");
+  const linkVista   = document.getElementById("linkVista");
+  const aviso       = document.getElementById("aviso");
+
+  function renderEditor() {
+    listaEditor.innerHTML = "";
+    estado.logros.forEach((texto, i) => {
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.className = "texto";
+      span.textContent = texto;
+      const btn = document.createElement("button");
+      btn.className = "mini";
+      btn.textContent = "Quitar";
+      btn.addEventListener("click", () => {
+        estado.logros.splice(i, 1);
+        renderEditor();
+      });
+      li.appendChild(span);
+      li.appendChild(btn);
+      listaEditor.appendChild(li);
+    });
+  }
+
+  function agregarLogro() {
+    const texto = inputLogro.value.trim();
+    if (!texto) return;
+    if (estado.logros.length >= MAX_LOGROS) {
+      aviso.textContent = `Máximo ${MAX_LOGROS} logros.`;
+      return;
+    }
+    estado.logros.push(texto);
+    inputLogro.value = "";
+    renderEditor();
+  }
+
+  function generarEnlace() {
+    if (estado.logros.length === 0) {
+      resultado.hidden = false;
+      enlaceInput.value = "";
+      linkVista.textContent = "";
+      aviso.textContent = "Agrega al menos un logro antes de generar el enlace.";
+      return;
+    }
+    const nombre = inputNombre.value.trim().slice(0, 60);
+    const base = window.location.href.split("#")[0];
+    const enlace = base + "#l=" + codificar({ n: nombre, l: estado.logros });
+    enlaceInput.value = enlace;
+    linkVista.href = enlace;
+    linkVista.textContent = "abrir como lo verá otra persona";
+    resultado.hidden = false;
+    aviso.textContent = "";
+  }
+
+  function copiarEnlace() {
+    enlaceInput.select();
+    const copiado = navigator.clipboard
+      ? navigator.clipboard.writeText(enlaceInput.value).then(() => true, () => false)
+      : Promise.resolve(document.execCommand("copy"));
+    copiado.then(ok => {
+      aviso.textContent = ok ? "Enlace copiado." : "Selecciona el enlace y cópialo manualmente.";
+    });
+  }
+
+  document.getElementById("btnAgregar").addEventListener("click", agregarLogro);
+  inputLogro.addEventListener("keydown", e => { if (e.key === "Enter") agregarLogro(); });
+  document.getElementById("btnGenerar").addEventListener("click", generarEnlace);
+  document.getElementById("btnCopiar").addEventListener("click", copiarEnlace);
+
+  // ---------- MODO VISTA (solo lectura con animaciones) ----------
+  const tituloEl    = document.getElementById("titulo");
+  const subtituloEl = document.getElementById("subtitulo");
+  const listaVista  = document.getElementById("lista");
+  const pastelWrap  = document.getElementById("pastelWrap");
+  let ejecucion = 0;
+
+  function reiniciarCaida() {
+    pastelWrap.style.animation = "none";
+    void pastelWrap.offsetWidth;
+    pastelWrap.style.animation = "";
+  }
+
+  async function secuencia() {
+    const mia = ++ejecucion;
+    const vigente = () => mia === ejecucion;
+
+    mostradas = 0;
+    render();
+    listaVista.innerHTML = "";
+    reiniciarCaida();
+    lanzarConfeti(140);
+
+    await sleep(950);
+    if (!vigente()) return;
+
+    const velitas = Math.min(estado.logros.length, MAX_VELITAS);
+    for (let i = 0; i < velitas; i++) {
+      mostradas = i + 1;
+      render();
+      await sleep(280);
+      if (!vigente()) return;
+    }
+
+    await sleep(300);
+    for (const texto of estado.logros) {
+      if (!vigente()) return;
+      const li = document.createElement("li");
+      li.className = "aparece";
+      const span = document.createElement("span");
+      span.className = "texto";
+      span.textContent = texto;
+      li.appendChild(span);
+      listaVista.appendChild(li);
+      await sleep(500);
+    }
+  }
+
+  async function iniciarVista(datos) {
+    estado.logros = datos.l.slice(0, MAX_LOGROS).map(String);
+    estado.nombre = String(datos.n || "").slice(0, 60);
+
+    document.getElementById("editor").hidden = true;
+    document.getElementById("vista").hidden = false;
+
+    subtituloEl.textContent = "";
+    tituloEl.classList.add("cursor");
+    await escribir(tituloEl, "Aquí están tus logros de este año", 40);
+    tituloEl.classList.remove("cursor");
+
+    if (estado.nombre) {
+      await escribir(subtituloEl, `Para ${estado.nombre}`, 40);
+    }
+
+    secuencia();
+  }
+
+  canvasPastel.addEventListener("click", () => {
+    if (!document.getElementById("vista").hidden) secuencia();
+  });
+  canvasPastel.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); secuencia(); }
+  });
+
+  // ---------- ARRANQUE ----------
+  dibujarFondo();
+  ajustarConfeti();
+  window.addEventListener("resize", () => { dibujarFondo(); ajustarConfeti(); });
+
+  const coincidencia = window.location.hash.match(/^#l=([A-Za-z0-9_-]+)$/);
+  let datosEnlace = null;
+  if (coincidencia) {
+    try {
+      const d = decodificar(coincidencia[1]);
+      if (d && Array.isArray(d.l) && d.l.length > 0) datosEnlace = d;
+    } catch (e) {
+      datosEnlace = null;
+    }
+  }
+
+  if (datosEnlace) {
+    iniciarVista(datosEnlace);
+  } else {
+    document.getElementById("editor").hidden = false;
+    renderEditor();
+  }
+</script>
+</body>
+</html>
